@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+server/node_modules/
+
+# Runtime data / generated assets
+server/db/*.db
+server/db/*.db-shm
+server/db/*.db-wal
+output/
+scr/visual/
+*.output
+
+# Local tools and binaries
+cloudflared.exe
+
+# Local AI assistant settings
+.claude/
+
+# Environment / editor / OS files
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db

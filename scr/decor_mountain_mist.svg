@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 200">
+  <defs>
+    <filter id="mist" x="-10%" y="-20%" width="120%" height="140%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <filter id="mist2" x="-10%" y="-20%" width="120%" height="140%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <filter id="mist3" x="-10%" y="-20%" width="120%" height="140%">
+      <feGaussianBlur stdDeviation="20"/>
+    </filter>
+  </defs>
+  <!-- 远山淡影 — 最远层 -->
+  <path d="M0 140 Q200 60 380 100 Q560 40 720 85 Q880 30 1040 75 Q1200 20 1360 65 Q1400 50 1440 55 L1440 200 L0 200Z" fill="#7A8278" opacity="0.08" filter="url(#mist3)"/>
+  <!-- 中层山峦 -->
+  <path d="M0 155 Q180 90 360 120 Q520 70 680 105 Q840 60 1000 95 Q1160 55 1300 85 Q1380 70 1440 75 L1440 200 L0 200Z" fill="#6F7F6E" opacity="0.12" filter="url(#mist2)"/>
+  <!-- 近山轮廓 -->
+  <path d="M0 170 Q150 120 300 145 Q460 100 620 135 Q780 90 940 125 Q1100 85 1260 115 Q1370 100 1440 110 L1440 200 L0 200Z" fill="#5A6B5A" opacity="0.15" filter="url(#mist)"/>
+  <!-- 底部雾气流岚 -->
+  <ellipse cx="720" cy="170" rx="650" ry="25" fill="#A8AEA4" opacity="0.06" filter="url(#mist3)"/>
+  <ellipse cx="300" cy="165" rx="350" ry="18" fill="#B5BDB3" opacity="0.05" filter="url(#mist2)"/>
+</svg>

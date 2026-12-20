@@ -1,0 +1,14 @@
+{
+  "name": "mhys-server",
+  "version": "3.0.0",
+  "description": "一念成卦 — 梅花易数起卦后端",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "seed": "node db/seed.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.0"
+  }
+}

@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#B07D6B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="一念成卦">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/icon-192.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon-192.svg">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>一念成卦 - 梅花易数起卦</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+  <div class="app">
+    <!-- ── Top Bar ── -->
+    <header class="topbar">
+      <img class="seal" src="./scr/logo-compressed.png" alt="一念成卦">
+      <h1>一念成卦</h1>
+      <span class="date" id="topDate"></span>
+      <button class="topbar-profile-btn" type="button" id="topbarProfileBtn" aria-label="我的">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-7 8-7s8 3 8 7"/></svg>
+      </button>
+    </header>
+
+    <!-- ── Decorative Layer ── -->
+    <div class="decor-layer" aria-hidden="true">
+      <img class="decor-plum" src="./scr/decor_plum_blossom.svg" alt="">
+      <img class="decor-moon" src="./scr/decor_moon_glow.svg" alt="">
+
+    </div>
+
+    <!-- ── Main Content ── -->
+    <main class="stage">
+
+      <!-- 首页：呼吸圆为核心交互入口 -->
+      <section id="view-home" class="view active">
+        <div id="homeTopArea">
+          <!-- 主视觉：动态呼吸圆 + 竖排标题 -->
+          <div class="hero-circle-area">
+            <div class="breathing-circle" id="heroBreathingCircle" role="button" aria-label="点击今日一卦，长按选择起卦方式">
+              <div class="breathing-ring"></div>
+              <div class="breathing-ring secondary"></div>
+              <div class="breathing-glow"></div>
+              <div class="breathing-dot"></div>
+              <div class="hero-vertical">
+                <div class="hero-col right">以数观心</div>
+                <div class="hero-col left">借象明事</div>
+              </div>
+              <div class="breathing-press-fill" id="breathingPressFill"></div>
+            </div>
+            <p class="hero-sub" id="heroSub">轻触今日一卦，长按选择方式</p>
+          </div>
+
+          <div class="mind-card" id="mindCard">
+            <div class="mind-card-header">
+              <p class="mind-card-title">今日心念</p>
+              <span class="mind-card-divider"></span>
+            </div>
+            <p class="mind-card-text" id="mindCardText">静水深流，心宁则万象澄明。</p>
+            <div class="mind-card-footer">
+              <span class="mind-card-seal">观心</span>
+              <span class="mind-card-decor" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <p class="today-whisper" id="moreMethodsLink"><span class="whisper-mark">❧</span> 更多起卦方式</p>
+        </div>
+
+      </section>
+
+      <!-- 抛币起卦页 -->
+      <section id="view-coin" class="view">
+        <div class="number-head">
+          <button class="back-btn" type="button" id="coinBackBtn">←</button>
+          <h2>抛币起卦</h2>
+        </div>
+
+        <div class="coin-question-card" id="coinQuestionPreview">
+          <div class="coin-question-decor" aria-hidden="true"></div>
+          <strong>你的问题</strong>
+          <span id="coinQuestionText">未填写问题</span>
+        </div>
+
+        <!-- 核心交互舞台 -->
+        <div class="coin-ritual-stage" id="coinFlipArea">
+          <div class="coin-stage-bg" aria-hidden="true"></div>
+          <div class="coin-stage-halo" aria-hidden="true"></div>
+          <div class="coin-ritual-ring"></div>
+          <div class="coin-ritual-ripple" id="coinRipple"></div>
+          <div class="coin-triad" id="coinTriad">
+            <span class="ritual-coin" data-coin="0"></span>
+            <span class="ritual-coin" data-coin="1"></span>
+            <span class="ritual-coin" data-coin="2"></span>
+          </div>
+          <p class="coin-ritual-hint" id="coinRitualHint">点击抛掷铜币</p>
+          <p class="coin-ritual-sub" id="coinRitualSub">专注当下，心念所问</p>
+          <p class="coin-ritual-state" id="coinRitualState"></p>
+        </div>
+
+        <!-- 三步结果原点 -->
+        <div class="coin-dots-row" id="coinSteps">
+          <div class="coin-step" data-step="1">
+            <span class="coin-dot"></span>
+            <svg class="coin-step-icon" viewBox="0 0 56 72"></svg>
+          </div>
+          <div class="coin-step" data-step="2">
+            <span class="coin-dot"></span>
+            <svg class="coin-step-icon" viewBox="0 0 56 72"></svg>
+          </div>
+          <div class="coin-step" data-step="3">
+            <span class="coin-dot"></span>
+            <svg class="coin-step-icon change" viewBox="0 0 56 72"></svg>
+          </div>
+        </div>
+
+        <button class="coin-view-btn" type="button" id="coinViewBtn" style="display:none;">
+          <svg class="coin-view-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 5v0"/><path d="M12 19v0"/><path d="M5 12v0"/><path d="M19 12v0"/></svg>
+          <span>查看解读</span>
+        </button>
+      </section>
+
+      <!-- 摇骰起卦页 -->
+      <section id="view-dice" class="view">
+        <div class="number-head">
+          <button class="back-btn" type="button" id="diceBackBtn">←</button>
+          <h2>摇骰起卦</h2>
+        </div>
+
+        <div class="number-question-preview" id="diceQuestionPreview">
+          <strong>你的问题</strong>
+          <span id="diceQuestionText">未填写问题</span>
+        </div>
+
+        <!-- 三枚象骰 -->
+        <div class="dice-stage">
+          <div class="dice-stage-bg" aria-hidden="true"></div>
+          <div class="dice-slots">
+            <div class="dice-slot" data-slot="upper">
+              <span class="dice-slot-label">上象骰</span>
+              <span class="dice-slot-face">
+                <span class="dice-slot-value">—</span>
+              </span>
+              <span class="dice-slot-hint">1–8</span>
+            </div>
+            <div class="dice-slot" data-slot="lower">
+              <span class="dice-slot-label">下象骰</span>
+              <span class="dice-slot-face">
+                <span class="dice-slot-value">—</span>
+              </span>
+              <span class="dice-slot-hint">1–8</span>
+            </div>
+            <div class="dice-slot" data-slot="moving">
+              <span class="dice-slot-label">动爻骰</span>
+              <span class="dice-slot-face">
+                <span class="dice-slot-value">—</span>
+              </span>
+              <span class="dice-slot-hint">1–6</span>
+            </div>
+          </div>
+          <p class="dice-ritual-hint" id="diceRitualHint">摇动三枚象骰，让心念落入卦象</p>
+        </div>
+
+        <button class="mode-confirm-btn dice-roll-btn" type="button" id="diceRollBtn">⟳ 摇动三枚象骰</button>
+        <button class="mode-confirm-btn dice-view-btn" type="button" id="diceViewBtn" style="display:none;">✦ 查看解读</button>
+      </section>
+
+      <!-- 数字输入页 -->
+      <section id="view-number" class="view">
+        <div class="number-head">
+          <button class="back-btn" type="button" id="backFromNumberBtn">←</button>
+          <h2>输入数字</h2>
+        </div>
+
+        <div class="number-question-preview" id="numberQuestionPreview">
+          <strong>你的问题</strong>
+          <span id="numberQuestionText">未填写问题</span>
+        </div>
+
+        <div class="number-field">
+          <label for="numberInput">请输入一个数字</label>
+          <input id="numberInput" inputmode="numeric" autocomplete="off" maxlength="18" placeholder="例如：827 或 20260518">
+          <p class="rule-hint">
+            数字决定卦象，问题只决定解读方向。<br>
+            三位数按「上卦·下卦·动爻」拆分；长数字按前后各半分割。
+          </p>
+        </div>
+
+        <button class="confirm-btn" type="button" id="confirmNumberBtn">确认起卦</button>
+        <p class="error" id="numberMessage" role="alert" style="min-height:18px;margin-top:12px;color:var(--cinnabar-deep);font-size:13px;text-align:center;"></p>
+      </section>
+
+      <!-- 取卦仪式 / 快速过渡 -->
+      <section id="view-loading" class="view" aria-live="polite">
+        <div class="loading-wrap">
+          <div class="ritual">
+            <div class="moving-lines" aria-hidden="true">
+              <span></span><span></span><span></span>
+              <span></span><span></span><span></span>
+            </div>
+            <h2 id="loadingTitle">正在取数成象</h2>
+            <p id="loadingSub">正在展开卦象解读</p>
+            <div class="ritual-steps" id="ritualSteps">
+              <span class="active">取数</span>
+              <span>成象</span>
+              <span>起卦</span>
+              <span>变爻</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 结果页 -->
+      <section id="view-result" class="view">
+        <div class="result-head">
+          <p class="eyebrow">你的卦象结果</p>
+          <h2 id="resultTitle">本卦</h2>
+          <div class="oracle-pill" id="oraclePill"></div>
+          <div class="timestamp" id="resultTime">刚刚</div>
+        </div>
+
+        <div class="question-box" id="resultQuestion">未填写问题。</div>
+
+        <div class="hex-card-row">
+	        <article class="hex-card primary">
+	          <div class="hex-label">本卦 · 当下状态</div>
+	          <div class="hex-name" id="mainName"></div>
+	          <div class="hex-lines" id="mainLines"></div>
+	          <div class="trigram-row" id="mainTrigrams"></div>
+	        </article>
+
+	        <article class="hex-card">
+	          <div class="hex-label">互卦 · 内部结构</div>
+	          <div class="hex-name" id="mutualName"></div>
+	          <div class="hex-lines" id="mutualLines"></div>
+	          <div class="trigram-row" id="mutualTrigrams"></div>
+	        </article>
+
+	        <article class="hex-card">
+	          <div class="hex-label">变卦 · 调整方向</div>
+	          <div class="hex-name" id="changedName"></div>
+	          <div class="hex-lines" id="changedLines"></div>
+	          <div class="trigram-row" id="changedTrigrams"></div>
+	        </article>
+        </div>
+
+        <div class="keywords" id="keywordList"></div>
+
+        <article class="result-panel">
+          <h3>当前状态</h3>
+          <p id="currentStateText"></p>
+        </article>
+
+        <article class="result-panel">
+          <h3>变化提示</h3>
+          <p id="changeHintText"></p>
+        </article>
+
+        <article class="result-panel highlight-panel">
+          <h3>给你的建议</h3>
+          <p id="adviceText"></p>
+        </article>
+
+        <button class="deep-reading-toggle" type="button" id="deepReadingToggle">
+          <span>展开深度卦理</span>
+          <span class="toggle-arrow">▾</span>
+        </button>
+        <div class="deep-reading-panel collapsed" id="deepReadingPanel">
+          <article class="result-panel">
+            <h3>卦象主题</h3>
+            <p id="deepThemeText"></p>
+          </article>
+          <article class="result-panel">
+            <h3>今天只做一件小事</h3>
+            <p class="micro-action" id="deepSmallActionText"></p>
+            <p class="action-reason" id="deepSmallActionReason"></p>
+          </article>
+          <article class="result-panel">
+            <h3>卦德启示</h3>
+            <p id="deepRevelationText"></p>
+          </article>
+          <article class="result-panel">
+            <h3>微行动原解</h3>
+            <p id="deepMicroActionText"></p>
+          </article>
+        </div>
+
+        <button class="ai-key-btn" type="button" id="copyAIKeyBtn">
+          <span class="ai-key-icon">✦</span>
+          <span>复制卦象密钥·寻求深解</span>
+        </button>
+
+        <article class="info-block boundary" style="margin-top:16px;">
+          <h3>使用边界</h3>
+          <p>这并不是决定，而是一个参考。请把它作为整理问题、观察情绪与校准行动节奏的工具，不作为医疗、法律、投资或重大人生决策依据。</p>
+        </article>
+
+        <div class="result-actions">
+          <div class="row">
+            <button class="primary-btn" type="button" id="saveRecordBtn">保存记录</button>
+            <button class="secondary-btn" type="button" id="shareBtn">分享文字</button>
+          </div>
+          <div class="row">
+            <button class="ghost-btn" type="button" id="saveCardBtn">保存卡片</button>
+            <button class="ghost-btn" type="button" id="againBtn">再起一卦</button>
+          </div>
+          <span class="save-state" id="saveState"></span>
+        </div>
+
+        <img id="cardPreview" class="preview" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="结果卡片预览">
+      </section>
+
+      <!-- 卦象详情页 -->
+      <section id="view-detail" class="view">
+        <div class="detail-head">
+          <button class="back-btn" type="button" id="backFromDetailBtn">←</button>
+          <h2 id="detailTitle">卦象详情</h2>
+        </div>
+
+        <article class="hex-card primary" id="detailCard">
+          <div class="hex-name" id="detailHexName"></div>
+          <div class="hex-lines clickable" id="detailLines"></div>
+          <div class="trigram-row" id="detailTrigrams"></div>
+        </article>
+
+        <div class="detail-section">
+          <h3>卦辞</h3>
+          <p class="classical-text" id="detailJudgment"></p>
+        </div>
+
+        <div class="detail-section">
+          <h3>彖辞</h3>
+          <p class="classical-text" id="detailTuan"></p>
+        </div>
+
+        <div class="detail-section">
+          <h3>大象</h3>
+          <p class="classical-text" id="detailImage"></p>
+        </div>
+
+        <div class="keywords" id="detailKeywords"></div>
+
+        <div class="result-panel">
+          <h3>卦象解读</h3>
+          <p id="detailAnalysis"></p>
+        </div>
+
+        <div class="result-panel">
+          <h3>变化提示</h3>
+          <p id="detailAdvice"></p>
+        </div>
+      </section>
+
+      <!-- 爻辞详情页 -->
+      <section id="view-line-detail" class="view">
+        <div class="detail-head">
+          <button class="back-btn" type="button" id="backFromLineBtn">←</button>
+          <h2 id="lineDetailTitle">爻辞详情</h2>
+        </div>
+
+        <div class="detail-section">
+          <p class="detail-meta" id="lineDetailMeta"></p>
+          <div class="hex-lines" id="lineDetailSingleLine"></div>
+        </div>
+
+        <div class="detail-section">
+          <h3>爻辞</h3>
+          <p class="classical-text" id="lineDetailText"></p>
+        </div>
+
+        <div class="detail-section">
+          <h3>小象</h3>
+          <p class="classical-text" id="lineDetailXiaoxiang"></p>
+        </div>
+
+        <div class="result-panel">
+          <h3>爻位解读</h3>
+          <p id="lineDetailStage"></p>
+        </div>
+
+        <div class="result-panel">
+          <h3>行动参考</h3>
+          <p id="lineDetailAdvice"></p>
+        </div>
+      </section>
+
+      <!-- 历史记录 -->
+      <section id="view-history" class="view">
+        <div class="detail-head">
+          <button class="back-btn" type="button" id="backFromHistoryBtn">←</button>
+          <h2>历史记录</h2>
+        </div>
+        <div class="stat-row" style="margin-bottom:18px;">
+          <div class="stat-card">
+            <div class="stat-num" id="statTotal">0</div>
+            <div class="stat-label">累计起卦</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="statWeek">0</div>
+            <div class="stat-label">本周起卦</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="statSaved">0</div>
+            <div class="stat-label">收藏记录</div>
+          </div>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </section>
+
+      <!-- 我的 -->
+      <section id="view-profile" class="view">
+        <div class="detail-head">
+          <button class="back-btn" type="button" id="backFromProfileBtn">←</button>
+          <h2>我的</h2>
+        </div>
+        <div class="profile-header">
+          <div class="profile-avatar" id="profileAvatar">☯</div>
+          <div class="profile-info">
+            <div class="profile-name">一念成卦</div>
+            <div class="profile-desc">以数观心，借象明事</div>
+          </div>
+        </div>
+
+        <div class="profile-lunar-box" id="profileLunarBox">
+          <div class="lunar-info" id="profileLunarInfo">
+            <span class="ganzhi-chip">--年</span>
+            <span class="ganzhi-chip">建--月</span>
+          </div>
+          <div class="hex-icon-container" id="profileHexIconContainer">
+            <div class="hex-icon-label">最近卦象</div>
+            <div class="mini-hex-icon" id="profileHexIcon"></div>
+          </div>
+        </div>
+
+        <div class="profile-section">
+          <div class="profile-section-title">使用设置</div>
+          <div class="setting-item">
+            <span>触觉反馈</span>
+            <button class="toggle-btn on" type="button" id="toggleHaptic">开</button>
+          </div>
+          <div class="setting-item">
+            <span>起卦动画</span>
+            <button class="toggle-btn on" type="button" id="toggleAnimation">开</button>
+          </div>
+        </div>
+
+        <div class="profile-section">
+          <div class="profile-section-title">数据管理</div>
+          <div class="setting-item clickable" id="openHistoryBtn">
+            <span>历史记录</span>
+            <span class="setting-arrow">›</span>
+          </div>
+          <div class="setting-item clickable" id="exportDataBtn">
+            <span>导出记录</span>
+            <span class="setting-arrow">›</span>
+          </div>
+          <div class="setting-item clickable" id="clearHistoryBtn">
+            <span>清空历史数据</span>
+            <span class="setting-arrow">›</span>
+          </div>
+        </div>
+
+        <div class="profile-section">
+          <div class="profile-section-title">关于</div>
+          <div class="setting-item">
+            <span>版本</span>
+            <span style="color:var(--muted);">v3.0</span>
+          </div>
+          <div class="setting-item clickable" id="showGuideBtn">
+            <span>使用说明</span>
+            <span class="setting-arrow">›</span>
+          </div>
+        </div>
+
+        <article class="info-block boundary" style="margin-top:16px;">
+          <p>本工具基于梅花易数传统象征系统，结果仅作自我观察与决策参考，不构成现实预测、医疗、法律、投资或重大人生决策建议。</p>
+        </article>
+      </section>
+    </main>
+
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- 选择起卦方式 Modal -->
+  <div class="method-sheet-overlay" id="methodSheetOverlay">
+    <div class="method-sheet" id="methodSheet">
+      <div class="method-sheet-header">
+        <h3>选择起卦方式</h3>
+        <p>让此刻的心念，选择一种成象方式。</p>
+      </div>
+      <div class="method-sheet-question">
+        <label for="methodQuestionInput">你正在思考的问题（可选）</label>
+        <textarea id="methodQuestionInput" maxlength="100" placeholder="例如：我是否应该继续主动联系他？" rows="2"></textarea>
+      </div>
+      <div class="method-sheet-list">
+        <button class="method-card" type="button" data-method="coin">
+          <span class="method-card-icon">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#6F7F6E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="10" r="6"/><circle cx="19" cy="10" r="6"/><circle cx="14" cy="18" r="6"/></svg>
+          </span>
+          <span class="method-card-body">
+            <span class="method-card-label">抛币起卦</span>
+            <span class="method-card-desc">以三枚铜钱定象</span>
+          </span>
+          <span class="method-card-arrow">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="rgba(111,127,110,0.5)" stroke-width="1.2" stroke-linecap="round"><polyline points="6,3 11,8 6,13"/></svg>
+          </span>
+        </button>
+        <button class="method-card" type="button" data-method="dice">
+          <span class="method-card-icon">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#6F7F6E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="20" height="20" rx="4"/><circle cx="10" cy="10" r="1.5"/><circle cx="18" cy="18" r="1.5"/><circle cx="14" cy="14" r="1"/></svg>
+          </span>
+          <span class="method-card-body">
+            <span class="method-card-label">摇骰起卦</span>
+            <span class="method-card-desc">以骰数取象成卦</span>
+          </span>
+          <span class="method-card-arrow">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="rgba(111,127,110,0.5)" stroke-width="1.2" stroke-linecap="round"><polyline points="6,3 11,8 6,13"/></svg>
+          </span>
+        </button>
+        <button class="method-card" type="button" data-method="manual">
+          <span class="method-card-icon">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#6F7F6E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="8" x2="19" y2="8"/><line x1="9" y1="14" x2="19" y2="14"/><line x1="9" y1="20" x2="16" y2="20"/></svg>
+          </span>
+          <span class="method-card-body">
+            <span class="method-card-label">数字起卦</span>
+            <span class="method-card-desc">输入数字，以数成象</span>
+          </span>
+          <span class="method-card-arrow">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="rgba(111,127,110,0.5)" stroke-width="1.2" stroke-linecap="round"><polyline points="6,3 11,8 6,13"/></svg>
+          </span>
+        </button>
+      </div>
+      <button class="method-sheet-cancel" type="button" id="methodSheetCancel">取消</button>
+    </div>
+  </div>
+
+  <!-- Share Bottom Sheet -->
+  <div class="share-overlay" id="shareOverlay">
+    <div class="share-sheet" id="shareSheet">
+      <div class="share-sheet-handle"></div>
+      <button class="share-sheet-close" id="shareSheetClose" aria-label="关闭">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="share-sheet-header">
+        <h3>分享卡片</h3>
+        <p>长按图片可保存到相册</p>
+      </div>
+      <div class="share-card-preview" id="shareCardPreview">
+        <img id="sharePreviewImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="卦象结果卡片">
+      </div>
+      <div class="share-actions">
+        <button class="share-act-btn primary" id="shareDownloadBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          下载图片
+        </button>
+        <button class="share-act-btn secondary" id="shareImageBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          分享图片
+        </button>
+        <button class="share-act-btn ghost" id="shareSaveRecordBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2v16z"/></svg>
+          保存为星标
+        </button>
+        <button class="share-act-btn cancel" id="shareCancelBtn">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/profile-data.js"></script>
+  <script src="./js/data.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
